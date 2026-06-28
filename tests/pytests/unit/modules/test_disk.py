@@ -2,6 +2,8 @@
 :codeauthor: Jayesh Kariya <jayeshk@saltstack.com>
 """
 
+import decimal
+
 import pytest
 
 import salt.modules.disk as disk
@@ -423,3 +425,112 @@ def test_format__fat():
         mock.assert_any_call(
             ["mkfs", "-t", "fat", "-F", 12, device], ignore_retcode=True
         )
+
+
+class TestParseNumbers:
+    """Tests for _parse_numbers() function"""
+
+    def test_parse_numbers_plain_integer(self):
+        """Test parsing a plain integer with no suffix"""
+        result = disk._parse_numbers("1000")
+        assert result == decimal.Decimal("1000")
+
+    def test_parse_numbers_plain_decimal(self):
+        """Test parsing a plain decimal with no suffix"""
+        result = disk._parse_numbers("123.45")
+        assert result == decimal.Decimal("123.45")
+
+    def test_parse_numbers_zero(self):
+        """Test parsing zero"""
+        result = disk._parse_numbers("0")
+        assert result == decimal.Decimal("0")
+
+    def test_parse_numbers_kilobyte_integer(self):
+        """Test parsing K suffix with integer value"""
+        result = disk._parse_numbers("1K")
+        assert result == decimal.Decimal("1000")
+
+    def test_parse_numbers_kilobyte_decimal(self):
+        """Test parsing K suffix with decimal value"""
+        result = disk._parse_numbers("1.5K")
+        assert result == decimal.Decimal("1500")
+
+    def test_parse_numbers_megabyte_integer(self):
+        """Test parsing M suffix with integer value"""
+        result = disk._parse_numbers("1M")
+        assert result == decimal.Decimal("1000000")
+
+    def test_parse_numbers_megabyte_decimal(self):
+        """Test parsing M suffix with decimal value"""
+        result = disk._parse_numbers("1.5M")
+        assert result == decimal.Decimal("1500000")
+
+    def test_parse_numbers_gigabyte_integer(self):
+        """Test parsing G suffix with integer value"""
+        result = disk._parse_numbers("1G")
+        assert result == decimal.Decimal("1000000000")
+
+    def test_parse_numbers_gigabyte_decimal(self):
+        """Test parsing G suffix with decimal value"""
+        result = disk._parse_numbers("2.5G")
+        assert result == decimal.Decimal("2500000000")
+
+    def test_parse_numbers_terabyte_integer(self):
+        """Test parsing T suffix with integer value"""
+        result = disk._parse_numbers("1T")
+        assert result == decimal.Decimal("1000000000000")
+
+    def test_parse_numbers_terabyte_decimal(self):
+        """Test parsing T suffix with decimal value"""
+        result = disk._parse_numbers("1.5T")
+        assert result == decimal.Decimal("1500000000000")
+
+    def test_parse_numbers_petabyte_integer(self):
+        """Test parsing P suffix with integer value"""
+        result = disk._parse_numbers("1P")
+        assert result == decimal.Decimal("1000000000000000")
+
+    def test_parse_numbers_petabyte_decimal(self):
+        """Test parsing P suffix with decimal value"""
+        result = disk._parse_numbers("2.5P")
+        assert result == decimal.Decimal("2500000000000000")
+
+    def test_parse_numbers_exabyte_integer(self):
+        """Test parsing E suffix with integer value"""
+        result = disk._parse_numbers("1E")
+        assert result == decimal.Decimal("1000000000000000000")
+
+    def test_parse_numbers_exabyte_decimal(self):
+        """Test parsing E suffix with decimal value"""
+        result = disk._parse_numbers("1.5E")
+        assert result == decimal.Decimal("1500000000000000000")
+
+    def test_parse_numbers_zettabyte_integer(self):
+        """Test parsing Z suffix with integer value"""
+        result = disk._parse_numbers("1Z")
+        assert result == decimal.Decimal("1000000000000000000000")
+
+    def test_parse_numbers_zettabyte_decimal(self):
+        """Test parsing Z suffix with decimal value"""
+        result = disk._parse_numbers("1.5Z")
+        assert result == decimal.Decimal("1500000000000000000000")
+
+    def test_parse_numbers_yottabyte_integer(self):
+        """Test parsing Y suffix with integer value"""
+        result = disk._parse_numbers("1Y")
+        assert result == decimal.Decimal("1000000000000000000000000")
+
+    def test_parse_numbers_yottabyte_decimal(self):
+        """Test parsing Y suffix with decimal value"""
+        result = disk._parse_numbers("2.5Y")
+        assert result == decimal.Decimal("2500000000000000000000000")
+
+    def test_parse_numbers_invalid_string(self):
+        """Test parsing an invalid string returns the string unchanged"""
+        result = disk._parse_numbers("invalid")
+        assert result == "invalid"
+
+    def test_parse_numbers_mixed_invalid(self):
+        """Test parsing mixed invalid input returns the string unchanged"""
+        result = disk._parse_numbers("123invalid")
+        assert result == "123invalid"
