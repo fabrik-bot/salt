@@ -76,6 +76,8 @@ def disabled(name="allprofiles"):
         try:
             ret["result"] = __salt__["firewall.disable"](name)
         except CommandExecutionError:
+            ret["result"] = False
+            ret["changes"] = {}
             ret["comment"] = "Firewall Profile {} could not be disabled".format(
                 profile_map[name]
             )
@@ -168,6 +170,8 @@ def add_rule(name, localport, protocol="tcp", action="allow", dir="in", remoteip
     try:
         __salt__["firewall.add_rule"](name, localport, protocol, action, dir, remoteip)
     except CommandExecutionError:
+        ret["result"] = False
+        ret["changes"] = {}
         ret["comment"] = "Could not add rule"
 
     return ret
@@ -235,6 +239,8 @@ def enabled(name="allprofiles"):
         try:
             ret["result"] = __salt__["firewall.enable"](name)
         except CommandExecutionError:
+            ret["result"] = False
+            ret["changes"] = {}
             ret["comment"] = "Firewall Profile {} could not be enabled".format(
                 profile_map[name]
             )
